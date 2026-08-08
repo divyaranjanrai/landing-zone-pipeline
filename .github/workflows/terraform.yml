@@ -3,11 +3,11 @@ name: Terraform CI-CD
 on:
   pull_request:
     branches:
-      - main
+      - master
 
   push:
     branches:
-      - main
+      - master
 
 permissions:
   id-token: write
