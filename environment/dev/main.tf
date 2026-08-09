@@ -27,6 +27,3 @@ module "rahul_vms" {
     depends_on = [module.snets, module.pips]
     vms = var.vms
 }
-
-
-ddd
