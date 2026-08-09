@@ -14,20 +14,19 @@ permissions:
   contents: read
 
 env:
-  WORKING_DIR: landing-zone-pipeline/environment/dev
+  TF_WORKING_DIR: environment/dev
 
 jobs:
-
   terraform:
     name: Terraform
     runs-on: ubuntu-latest
+    environment: dev
 
     steps:
 
       # 1. Checkout source code
       - name: Checkout Code
         uses: actions/checkout@v4
-
 
       # 2. Azure Login using OIDC
       - name: Azure Login
@@ -37,35 +36,29 @@ jobs:
           tenant-id: ${{ secrets.TENANT_ID }}
           subscription-id: ${{ secrets.SUBSCRIPTION_ID }}
 
-
       # 3. Setup Terraform
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
-
 
       # 4. Terraform Format Check
       - name: Terraform Format
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform fmt -check -recursive
 
-
       # 5. Terraform Init
       - name: Terraform Init
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform init
-
 
       # 6. Terraform Validate
       - name: Terraform Validate
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform validate
 
-
       # 7. Terraform Plan
       - name: Terraform Plan
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform plan -out=tfplan
-
 
       # 8. Terraform Apply
       - name: Terraform Apply
