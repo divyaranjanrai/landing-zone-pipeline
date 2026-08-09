@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 env:
-  TF_WORKING_DIR: environment/dev
+  WORKING_DIR: landing-zone-pipeline/environment/dev
 
 jobs:
 
@@ -31,11 +31,15 @@ jobs:
 
       # 2. Azure Login using OIDC
       - name: Azure Login
-        uses: azure/login@v2
+        uses: Azure/login@v3
         with:
-          client-id: "14a44fcb-dc9e-4370-85d8-27361f2578eb"
-          tenant-id: "e8e1bab7-6578-4fda-8bc7-b6a7746c93f7"
-          subscription-id: "87517155-e28d-4d9b-b1ee-f212445262ff"
+          creds: |
+            {
+              "clientId": "${{secrets.clientId}}",
+              "tenantId": "${{secrets.tenantId}}",
+              "subscriptionId": "${{secrets.subscriptionId}}",
+              "clientSecret": "${{secrets.clientSecret}}"
+            }
 
 
       # 3. Setup Terraform
@@ -69,6 +73,6 @@ jobs:
 
       # 8. Terraform Apply
       - name: Terraform Apply
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform apply -auto-approve tfplan
