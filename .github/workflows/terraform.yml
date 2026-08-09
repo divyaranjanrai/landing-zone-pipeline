@@ -10,7 +10,6 @@ on:
       - master
 
 permissions:
-  id-token: write
   contents: read
 
 env:
@@ -20,6 +19,7 @@ jobs:
   terraform:
     name: Terraform
     runs-on: ubuntu-latest
+
     environment: dev
 
     steps:
@@ -28,19 +28,21 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # 2. Azure Login using OIDC
+      # 2. Azure Login using Service Principal + Client Secret
       - name: Azure Login
         uses: azure/login@v2
         with:
+          auth-type: SERVICE_PRINCIPAL
           client-id: ${{ secrets.CLIENT_ID }}
           tenant-id: ${{ secrets.TENANT_ID }}
           subscription-id: ${{ secrets.SUBSCRIPTION_ID }}
+          client-secret: ${{ secrets.CLIENT_SECRET }}
 
       # 3. Setup Terraform
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
-      # 4. Terraform Format Check
+      # 4. Terraform Format
       - name: Terraform Format
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform fmt -check -recursive
